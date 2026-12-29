@@ -2,7 +2,7 @@
 
 import pytest
 
-from detector import detect, find_emails, find_pans, find_phones
+from detector import detect, find_emails, find_pans, find_phones, find_upi_ids
 
 
 # ---------- Emails ----------
@@ -142,7 +142,7 @@ def test_ignores_invalid_phone_with_0091_prefix(text):
 
 def test_detect_returns_all_details():
     assert detect("Call 9876543210") == [
-        {"type": "phone", "text": "9876543210", "start": 5, "end": 15},
+        {"type": "PHONE", "text": "9876543210", "start": 5, "end": 15},
     ]
 
 
@@ -151,16 +151,16 @@ def test_detect_sorts_by_position():
     findings = detect(text)
 
     types = [finding["type"] for finding in findings]
-    assert types == ["phone", "email", "phone"]
+    assert types == ["PHONE", "EMAIL", "PHONE"]
 
     for finding in findings:
         assert text[finding["start"]:finding["end"]] == finding["text"]
 
 
-def test_detect_reports_both_when_they_overlap():
+def test_detect_keeps_only_email_when_phone_overlaps():
     findings = detect("9876543210@example.com")
     types = [finding["type"] for finding in findings]
-    assert types == ["email", "phone"]
+    assert types == ["EMAIL"]
 
 
 def test_detect_returns_empty_list_when_nothing_found():
@@ -240,7 +240,78 @@ def test_detect_includes_pan_in_position_order():
     findings = detect(text)
 
     types = [finding["type"] for finding in findings]
-    assert types == ["phone", "PAN", "email"]
+    assert types == ["PHONE", "PAN", "EMAIL"]
+
+    for finding in findings:
+        assert text[finding["start"]:finding["end"]] == finding["text"]
+
+
+# ---------- UPI IDs ----------
+
+@pytest.mark.parametrize("text, expected", [
+    ("riya.k@okaxis", "riya.k@okaxis"),
+    ("9876543210@ybl", "9876543210@ybl"),
+    ("riya_k-1@ok2", "riya_k-1@ok2"),
+    ("Pay riya.k@okaxis.", "riya.k@okaxis"),
+    ("Pay riya.k@okaxis. Thanks", "riya.k@okaxis"),
+])
+def test_finds_valid_upi_id(text, expected):
+    findings = find_upi_ids(text)
+    assert len(findings) == 1
+    assert findings[0]["type"] == "UPI_ID"
+    assert findings[0]["text"] == expected
+
+
+@pytest.mark.parametrize("text", [
+    "riya@example.com",
+    "riya.k@mail.example.co.in",
+    "riya@my-company.com",
+    "riya+news@example.com",
+    "o'brien@example.com",
+])
+def test_upi_ignores_every_part_of_an_email(text):
+    assert find_upi_ids(text) == []
+
+
+@pytest.mark.parametrize("text", [
+    "riya@a",      # provider is only 1 character
+    "riya@1bank",  # provider starts with a digit
+    "@okaxis",     # nothing before @
+    "riya@",       # nothing after @
+    "",
+])
+def test_ignores_invalid_upi_id(text):
+    assert find_upi_ids(text) == []
+
+
+# ---------- Overlaps ----------
+
+@pytest.mark.parametrize("text, expected_type", [
+    ("9876543210@ybl", "UPI_ID"),         # contains a phone
+    ("AAAPZ0000A@okaxis", "UPI_ID"),      # contains a PAN
+    ("AAAPZ0000A@example.com", "EMAIL"),  # contains a PAN
+])
+def test_detect_keeps_only_the_longest_overlap(text, expected_type):
+    findings = detect(text)
+    assert len(findings) == 1
+    assert findings[0]["type"] == expected_type
+    assert findings[0]["text"] == text
+
+
+def test_detect_keeps_findings_that_only_touch():
+    findings = detect("riya@example.com9876543210")
+    assert findings == [
+        {"type": "EMAIL", "text": "riya@example.com", "start": 0, "end": 16},
+        {"type": "PHONE", "text": "9876543210", "start": 16, "end": 26},
+    ]
+
+
+def test_detect_finds_all_four_types_in_position_order():
+    text = "UPI riya.k@okaxis, PAN AAAPZ0000A, call 9876543210, email riya@example.com"
+    findings = detect(text)
+
+    types = [finding["type"] for finding in findings]
+    assert types == ["UPI_ID", "PAN", "PHONE", "EMAIL"]
 
     for finding in findings:
         assert text[finding["start"]:finding["end"]] == finding["text"]
