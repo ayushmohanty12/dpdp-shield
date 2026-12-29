@@ -2,7 +2,7 @@
 
 import pytest
 
-from detector import detect, find_emails, find_phones
+from detector import detect, find_emails, find_pans, find_phones
 
 
 # ---------- Emails ----------
@@ -97,3 +97,62 @@ def test_detect_reports_both_when_they_overlap():
 def test_detect_returns_empty_list_when_nothing_found():
     assert detect("") == []
     assert detect("Hello there") == []
+
+
+# ---------- PANs ----------
+
+@pytest.mark.parametrize("pan", [
+    "AAAPZ0000A",
+    "aaapz0000a",
+    "AaaPz0000a",
+])
+def test_finds_valid_pan(pan):
+    findings = find_pans("My PAN is " + pan + " thanks")
+    assert len(findings) == 1
+    assert findings[0]["text"] == pan
+
+
+@pytest.mark.parametrize("letter", list("ABCFGHJLPT"))
+def test_accepts_every_allowed_fourth_letter(letter):
+    pan = "AAA" + letter + "Z0000A"
+    findings = find_pans(pan)
+    assert len(findings) == 1
+    assert findings[0]["text"] == pan
+
+
+@pytest.mark.parametrize("text", [
+    "(AAAPZ0000A).",
+    "PAN-AAAPZ0000A",  # a hyphen before the PAN is allowed
+])
+def test_pan_does_not_include_surrounding_text(text):
+    findings = find_pans(text)
+    assert len(findings) == 1
+    assert findings[0]["text"] == "AAAPZ0000A"
+
+
+@pytest.mark.parametrize("text", [
+    "AAADZ0000A",     # D is not an allowed 4th letter
+    "AAAPZ000A",      # only 3 digits
+    "AAAPZ00000A",    # 5 digits
+    "AAAPZ0000",      # last letter is missing
+    "XAAAPZ0000A",    # extra letter before
+    "AAAPZ0000AX",    # extra letter after
+    "AAAPZ0000A9",    # extra digit after
+    "ID_AAAPZ0000A",  # joined to a longer code by an underscore
+    "AAAPZ 0000 A",   # spaces inside
+    "AAAPZ-0000-A",   # hyphens inside
+    "",
+])
+def test_ignores_invalid_pan(text):
+    assert find_pans(text) == []
+
+
+def test_detect_includes_pan_in_position_order():
+    text = "Call 9876543210, PAN AAAPZ0000A, email riya@example.com"
+    findings = detect(text)
+
+    types = [finding["type"] for finding in findings]
+    assert types == ["phone", "PAN", "email"]
+
+    for finding in findings:
+        assert text[finding["start"]:finding["end"]] == finding["text"]
