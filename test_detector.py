@@ -2,7 +2,15 @@
 
 import pytest
 
-from detector import detect, find_emails, find_pans, find_phones, find_upi_ids
+from detector import (
+    detect,
+    find_aadhaar,
+    find_emails,
+    find_pans,
+    find_phones,
+    find_upi_ids,
+    is_verhoeff_valid,
+)
 
 
 # ---------- Emails ----------
@@ -315,3 +323,75 @@ def test_detect_finds_all_four_types_in_position_order():
 
     for finding in findings:
         assert text[finding["start"]:finding["end"]] == finding["text"]
+
+
+# ---------- Aadhaar ----------
+
+@pytest.mark.parametrize("digits, expected", [
+    ("234567890124", True),
+    ("234567890123", False),  # last digit is wrong
+    ("234567890125", False),  # last digit is wrong
+    ("234567980124", False),  # 8 and 9 are swapped
+])
+def test_verhoeff_checksum(digits, expected):
+    assert is_verhoeff_valid(digits) == expected
+
+
+@pytest.mark.parametrize("number, checksum_valid", [
+    ("234567890124", True),
+    ("2345 6789 0124", True),
+    ("2345-6789-0124", True),
+    ("234567890123", False),
+    ("2345 6789 0123", False),
+])
+def test_finds_aadhaar(number, checksum_valid):
+    findings = find_aadhaar("My ID is " + number + ".")
+    assert len(findings) == 1
+    assert findings[0]["type"] == "AADHAAR"
+    assert findings[0]["text"] == number
+    assert findings[0]["checksum_valid"] == checksum_valid
+
+
+@pytest.mark.parametrize("text", [
+    "2345 6789-0124",       # two different gaps
+    "2345-67890124",        # second gap is missing
+    "23456789 0124",        # first gap is missing
+    "134567890124",         # starts with 1
+    "034567890124",         # starts with 0
+    "23456789012",          # only 11 digits
+    "2345678901245",        # 13 digits
+    "2345 6789 01245",      # one digit too many at the end
+    "4111 1111 1111 1111",  # 16-digit card number
+    "4111 2222 3333 4444",  # card number where every group looks possible
+    "4111-2222-3333-4444",
+    "4111222233334444",
+    "",
+])
+def test_ignores_invalid_aadhaar(text):
+    assert find_aadhaar(text) == []
+
+
+@pytest.mark.parametrize("text, expected_type", [
+    ("919876543216", "AADHAAR"),     # same text as a phone, checksum passes
+    ("919876543210", "PHONE"),       # same text as a phone, checksum fails
+    ("+919876543216", "PHONE"),      # the phone is longer because of the +
+    ("234567890124@ybl", "UPI_ID"),  # Aadhaar format inside a UPI ID
+])
+def test_detect_chooses_between_aadhaar_and_other_types(text, expected_type):
+    findings = detect(text)
+    assert len(findings) == 1
+    assert findings[0]["type"] == expected_type
+    assert findings[0]["text"] == text
+
+
+def test_detect_returns_all_details_for_aadhaar_and_phone():
+    assert detect("Call 9876543210, ID 2345 6789 0124") == [
+        {"type": "PHONE", "text": "9876543210", "start": 5, "end": 15},
+        {
+            "type": "AADHAAR",
+            "text": "2345 6789 0124",
+            "start": 20,
+            "end": 34,
+            "checksum_valid": True,
+        },
+    ]

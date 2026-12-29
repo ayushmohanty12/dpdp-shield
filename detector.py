@@ -1,4 +1,4 @@
-"""Find emails, Indian mobile numbers, PAN-format codes and UPI IDs in text."""
+"""Find emails, Indian mobile numbers, PAN and Aadhaar formats and UPI IDs in text."""
 
 import re
 
@@ -24,6 +24,44 @@ PAN_PATTERN = r"(?<![A-Za-z0-9])[A-Za-z]{3}[ABCFGHJLPTabcfghjlpt][A-Za-z][0-9]{4
 
 # The last part rejects emails: the text after must not continue like ".com"
 UPI_PATTERN = r"[A-Za-z0-9._-]+@[A-Za-z][A-Za-z0-9]+(?![A-Za-z0-9.-]*\.[A-Za-z]{2,})"
+
+# 12 digits together
+AADHAAR_TOGETHER = r"[2-9][0-9]{11}"
+
+# 4-4-4 with the same gap twice, and no other group of 4 digits beside it
+AADHAAR_GROUPED = (
+    r"(?<!\b[0-9]{4}[ -])"
+    r"[2-9][0-9]{3}([ -])[0-9]{4}\1[0-9]{4}"
+    r"(?![ -][0-9]{4}\b)"
+)
+
+# No digit just before, one of the two layouts, no digit just after
+AADHAAR_PATTERN = r"(?<![0-9])(?:" + AADHAAR_TOGETHER + "|" + AADHAAR_GROUPED + r")(?![0-9])"
+
+# Fixed lookup tables from the Verhoeff checksum method
+VERHOEFF_MULTIPLY = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],
+    [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+    [3, 4, 0, 1, 2, 8, 9, 5, 6, 7],
+    [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],
+    [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+    [6, 5, 9, 8, 7, 1, 0, 4, 3, 2],
+    [7, 6, 5, 9, 8, 2, 1, 0, 4, 3],
+    [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+    [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+]
+
+VERHOEFF_PERMUTE = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    [1, 5, 7, 6, 2, 8, 3, 0, 9, 4],
+    [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+    [8, 9, 1, 6, 0, 4, 3, 5, 2, 7],
+    [9, 4, 5, 3, 1, 2, 6, 8, 7, 0],
+    [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+    [2, 7, 9, 3, 8, 0, 6, 4, 1, 5],
+    [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
+]
 
 
 def find_emails(text):
@@ -82,6 +120,31 @@ def find_upi_ids(text):
     return findings
 
 
+def is_verhoeff_valid(digits):
+    """Return True if the digits pass the Verhoeff checksum."""
+    check = 0
+    for position, digit in enumerate(reversed(digits)):
+        changed_digit = VERHOEFF_PERMUTE[position % 8][int(digit)]
+        check = VERHOEFF_MULTIPLY[check][changed_digit]
+    return check == 0
+
+
+def find_aadhaar(text):
+    """Return a list of findings, one for each Aadhaar-format number in the text."""
+    findings = []
+    for match in re.finditer(AADHAAR_PATTERN, text):
+        digits = match.group().replace(" ", "").replace("-", "")
+        finding = {
+            "type": "AADHAAR",
+            "text": match.group(),
+            "start": match.start(),
+            "end": match.end(),
+            "checksum_valid": is_verhoeff_valid(digits),
+        }
+        findings.append(finding)
+    return findings
+
+
 def get_start(finding):
     """Return where a finding starts. Used for sorting."""
     return finding["start"]
@@ -90,6 +153,24 @@ def get_start(finding):
 def get_length(finding):
     """Return how many characters a finding covers. Used for sorting."""
     return finding["end"] - finding["start"]
+
+
+def choose_aadhaar_or_phone(findings):
+    """Where an AADHAAR and a PHONE cover exactly the same text, drop one of them.
+
+    Keep the AADHAAR if its checksum is valid, otherwise keep the PHONE.
+    """
+    dropped = []
+    for aadhaar in findings:
+        for phone in findings:
+            right_types = aadhaar["type"] == "AADHAAR" and phone["type"] == "PHONE"
+            same_text = aadhaar["start"] == phone["start"] and aadhaar["end"] == phone["end"]
+            if right_types and same_text:
+                if aadhaar["checksum_valid"]:
+                    dropped.append(phone)
+                else:
+                    dropped.append(aadhaar)
+    return [finding for finding in findings if finding not in dropped]
 
 
 def keep_longest(findings):
@@ -106,9 +187,12 @@ def keep_longest(findings):
 
 
 def detect(text):
-    """Return emails, phones, PANs and UPI IDs, in the order they appear.
+    """Return emails, phones, PANs, UPI IDs and Aadhaar numbers, in the order they appear.
 
     Where findings overlap, only the longest one is returned.
     """
-    findings = find_emails(text) + find_phones(text) + find_pans(text) + find_upi_ids(text)
-    return sorted(keep_longest(findings), key=get_start)
+    findings = find_emails(text) + find_phones(text) + find_pans(text)
+    findings = findings + find_upi_ids(text) + find_aadhaar(text)
+    findings = choose_aadhaar_or_phone(findings)
+    findings = keep_longest(findings)
+    return sorted(findings, key=get_start)
