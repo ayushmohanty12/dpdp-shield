@@ -35,6 +35,25 @@ def test_ignores_invalid_email(text):
     assert find_emails(text) == []
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("o'brien@example.com", "o'brien@example.com"),
+    ("'riya@example.com'", "riya@example.com"),
+    ("'o'brien@example.com'", "o'brien@example.com"),
+])
+def test_email_keeps_apostrophe_but_not_outer_quotes(text, expected):
+    findings = find_emails(text)
+    assert len(findings) == 1
+    assert findings[0]["text"] == expected
+
+
+@pytest.mark.parametrize("text", [
+    "riya'@example.com",  # nothing between the apostrophe and @
+    "o'brien@okaxis",     # no dot after @
+])
+def test_ignores_invalid_email_with_apostrophe(text):
+    assert find_emails(text) == []
+
+
 # ---------- Phones ----------
 
 @pytest.mark.parametrize("phone", [
@@ -95,6 +114,27 @@ def test_finds_phone_with_two_gaps(phone):
     "9876 543210",     # second gap is missing
 ])
 def test_ignores_invalid_phone_with_gaps(text):
+    assert find_phones(text) == []
+
+
+@pytest.mark.parametrize("phone", [
+    "00919876543210",
+    "0091 98765-43210",
+    "0091-987-654-3210",
+    "0091 9876 543 210",
+])
+def test_finds_phone_with_0091_prefix(phone):
+    findings = find_phones("Call " + phone + " today")
+    assert len(findings) == 1
+    assert findings[0]["text"] == phone
+
+
+@pytest.mark.parametrize("text", [
+    "100919876543210",   # extra digit before the prefix
+    "0091 98765432101",  # too many digits after the prefix
+    "0091 5876543210",   # number starts with 5
+])
+def test_ignores_invalid_phone_with_0091_prefix(text):
     assert find_phones(text) == []
 
 
@@ -167,12 +207,31 @@ def test_pan_does_not_include_surrounding_text(text):
     "XAAAPZ0000A",    # extra letter before
     "AAAPZ0000AX",    # extra letter after
     "AAAPZ0000A9",    # extra digit after
-    "ID_AAAPZ0000A",  # joined to a longer code by an underscore
     "AAAPZ 0000 A",   # spaces inside
     "AAAPZ-0000-A",   # hyphens inside
     "",
 ])
 def test_ignores_invalid_pan(text):
+    assert find_pans(text) == []
+
+
+@pytest.mark.parametrize("text", [
+    "PAN_AAAPZ0000A",
+    "ID_AAAPZ0000A",
+    "AAAPZ0000A_old",
+    "मेराAAAPZ0000Aहै",  # Hindi letters on both sides
+])
+def test_finds_pan_next_to_underscore_or_non_english_letter(text):
+    findings = find_pans(text)
+    assert len(findings) == 1
+    assert findings[0]["text"] == "AAAPZ0000A"
+
+
+@pytest.mark.parametrize("text", [
+    "ID_XAAAPZ0000A",  # English letter joined to the start
+    "9AAAPZ0000A",     # digit joined to the start
+])
+def test_ignores_pan_joined_to_english_letter_or_digit(text):
     assert find_pans(text) == []
 
 

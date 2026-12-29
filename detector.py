@@ -2,10 +2,10 @@
 
 import re
 
-EMAIL_PATTERN = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+EMAIL_PATTERN = r"[A-Za-z0-9._%+-]+(?:'[A-Za-z0-9._%+-]+)*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
 
-# Optional prefix: +91, 91 or 0, then an optional space or hyphen
-PHONE_PREFIX = r"(?:(?:\+91|91|0)[ -]?)?"
+# Optional prefix: +91, 0091, 91 or 0, then an optional space or hyphen
+PHONE_PREFIX = r"(?:(?:\+91|0091|91|0)[ -]?)?"
 
 # The three ways the 10 digits can be grouped
 PHONE_5_5 = r"[6-9][0-9]{4}[ -]?[0-9]{5}"               # 98765 43210 or 9876543210
@@ -20,7 +20,7 @@ PHONE_PATTERN = (
     + r"(?![0-9])"
 )
 
-PAN_PATTERN = r"\b[A-Za-z]{3}[ABCFGHJLPTabcfghjlpt][A-Za-z][0-9]{4}[A-Za-z]\b"
+PAN_PATTERN = r"(?<![A-Za-z0-9])[A-Za-z]{3}[ABCFGHJLPTabcfghjlpt][A-Za-z][0-9]{4}[A-Za-z](?![A-Za-z0-9])"
 
 
 def find_emails(text):
