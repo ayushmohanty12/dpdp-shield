@@ -4,7 +4,21 @@ import re
 
 EMAIL_PATTERN = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
 
-PHONE_PATTERN = r"(?<![0-9])(?:(?:\+91|91|0)[ -]?)?[6-9][0-9]{4}[ -]?[0-9]{5}(?![0-9])"
+# Optional prefix: +91, 91 or 0, then an optional space or hyphen
+PHONE_PREFIX = r"(?:(?:\+91|91|0)[ -]?)?"
+
+# The three ways the 10 digits can be grouped
+PHONE_5_5 = r"[6-9][0-9]{4}[ -]?[0-9]{5}"               # 98765 43210 or 9876543210
+PHONE_3_3_4 = r"[6-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4}"  # 987 654 3210
+PHONE_4_3_3 = r"[6-9][0-9]{3}[ -][0-9]{3}[ -][0-9]{3}"  # 9876 543 210
+
+# No digit just before, optional prefix, one of the layouts, no digit just after
+PHONE_PATTERN = (
+    r"(?<![0-9])"
+    + PHONE_PREFIX
+    + "(?:" + PHONE_5_5 + "|" + PHONE_3_3_4 + "|" + PHONE_4_3_3 + ")"
+    + r"(?![0-9])"
+)
 
 PAN_PATTERN = r"\b[A-Za-z]{3}[ABCFGHJLPTabcfghjlpt][A-Za-z][0-9]{4}[A-Za-z]\b"
 

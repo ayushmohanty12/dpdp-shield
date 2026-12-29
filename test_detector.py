@@ -62,10 +62,39 @@ def test_finds_valid_phone(phone):
     "+91 98765432101",      # too many digits after the prefix
     "9876543210987654",     # 16 digits
     "9876 5432 1098 7654",  # 16 digits in groups of 4
-    "987-654-3210",         # separators in places we do not support
     "",
 ])
 def test_ignores_invalid_phone(text):
+    assert find_phones(text) == []
+
+
+@pytest.mark.parametrize("phone", [
+    "987 654 3210",
+    "987-654-3210",
+    "987-654 3210",      # one hyphen and one space
+    "9876 543 210",
+    "9876-543-210",
+    "+91 987 654 3210",
+    "0987 654 3210",
+    "91-9876-543-210",
+    "+919876 543 210",
+])
+def test_finds_phone_with_two_gaps(phone):
+    findings = find_phones("Call " + phone + " today")
+    assert len(findings) == 1
+    assert findings[0]["text"] == phone
+
+
+@pytest.mark.parametrize("text", [
+    "9198 7654 3210",  # 4-4-4 grouping
+    "987 654 32101",   # one digit too many at the end
+    "1987 654 3210",   # extra digit joined to the start
+    "587 654 3210",    # starts with 5
+    "987 654 321",     # only 9 digits
+    "987654 3210",     # first gap is missing
+    "9876 543210",     # second gap is missing
+])
+def test_ignores_invalid_phone_with_gaps(text):
     assert find_phones(text) == []
 
 
