@@ -173,26 +173,39 @@ def choose_aadhaar_or_phone(findings):
     return [finding for finding in findings if finding not in dropped]
 
 
-def keep_longest(findings):
-    """Where findings overlap, keep the longest one and drop the others."""
-    kept = []
-    for finding in sorted(findings, key=get_length, reverse=True):
-        overlaps = False
-        for other in kept:
-            if finding["start"] < other["end"] and other["start"] < finding["end"]:
-                overlaps = True
-        if not overlaps:
-            kept.append(finding)
-    return kept
+def merge_overlaps(text, findings):
+    """Join overlapping findings into one that covers them all.
+
+    The longest finding gives the type.
+    """
+    # Put findings that overlap into the same group
+    groups = []
+    group_end = 0
+    for finding in sorted(findings, key=get_start):
+        if groups and finding["start"] < group_end:
+            groups[-1].append(finding)
+            group_end = max(group_end, finding["end"])
+        else:
+            groups.append([finding])
+            group_end = finding["end"]
+
+    # Turn each group into one finding, stretched to cover the whole group
+    merged = []
+    for group in groups:
+        longest = max(group, key=get_length).copy()
+        longest["start"] = min(finding["start"] for finding in group)
+        longest["end"] = max(finding["end"] for finding in group)
+        longest["text"] = text[longest["start"]:longest["end"]]
+        merged.append(longest)
+    return merged
 
 
 def detect(text):
     """Return emails, phones, PANs, UPI IDs and Aadhaar numbers, in the order they appear.
 
-    Where findings overlap, only the longest one is returned.
+    Overlapping findings are joined into one, with the type of the longest.
     """
     findings = find_emails(text) + find_phones(text) + find_pans(text)
     findings = findings + find_upi_ids(text) + find_aadhaar(text)
     findings = choose_aadhaar_or_phone(findings)
-    findings = keep_longest(findings)
-    return sorted(findings, key=get_start)
+    return merge_overlaps(text, findings)

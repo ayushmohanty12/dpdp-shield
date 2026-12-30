@@ -306,6 +306,21 @@ def test_detect_keeps_only_the_longest_overlap(text, expected_type):
     assert findings[0]["text"] == text
 
 
+@pytest.mark.parametrize("text, expected_type", [
+    ("2345 6789 0124@example.com", "EMAIL"),  # Aadhaar format runs into an email
+    ("98765 43210@example.com", "EMAIL"),     # phone runs into an email
+    ("+91 98765 43210@ybl", "PHONE"),         # phone is longer than the UPI ID
+    ("aa@bb@example.com", "EMAIL"),           # UPI ID runs into an email
+])
+def test_detect_stretches_to_cover_every_overlap(text, expected_type):
+    findings = detect(text)
+    assert len(findings) == 1
+    assert findings[0]["type"] == expected_type
+    assert findings[0]["text"] == text
+    assert findings[0]["start"] == 0
+    assert findings[0]["end"] == len(text)
+
+
 def test_detect_keeps_findings_that_only_touch():
     findings = detect("riya@example.com9876543210")
     assert findings == [
