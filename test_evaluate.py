@@ -1,14 +1,19 @@
 """Tests for evaluate.py. All answers were worked out by hand, using made-up data."""
 
+import json
+
 import pytest
 
 from evaluate import (
+    DATA_PATH,
     add_to_confusion,
     evaluate,
     format_score,
     get_coverage,
     get_scores,
+    load_sentences,
     locate_expected,
+    main,
     match_findings,
     print_report,
 )
@@ -177,3 +182,37 @@ def test_evaluate_and_report_on_two_small_sentences(capsys):
     printed = capsys.readouterr().out
     assert "Fully uncovered:  1" in printed
     assert "Sentence 2: FN PHONE '90000..12345'" in printed
+
+
+# ---------- Command line ----------
+
+def test_main_uses_the_default_file_without_an_argument(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["evaluate.py"])
+    main()
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "File: test_data.json"
+    assert lines[1] == f"Sentences evaluated: {len(load_sentences(DATA_PATH))}"
+    assert "SCORES" in lines
+
+
+def test_main_uses_the_file_given_as_an_argument(monkeypatch, capsys, tmp_path):
+    sentences = [
+        {
+            "id": 1,
+            "text": "Call 9000012345",
+            "expected": [{"type": "PHONE", "text": "9000012345"}],
+        },
+        {"id": 2, "text": "Order 9000012345", "expected": []},
+    ]
+    path = tmp_path / "small_data.json"
+    path.write_text(json.dumps(sentences), encoding="utf-8")
+
+    monkeypatch.setattr("sys.argv", ["evaluate.py", str(path)])
+    main()
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "File: small_data.json"
+    assert lines[1] == "Sentences evaluated: 2"
+
+    # 1 TP, 1 FP, 0 FN: precision = 1 / 2, recall = 1 / 1, F1 = 2 / 3
+    overall = [line.split() for line in lines if line.startswith("OVERALL")]
+    assert overall == [["OVERALL", "1", "1", "0", "0.50", "1.00", "0.67"]]

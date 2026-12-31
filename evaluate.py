@@ -1,5 +1,6 @@
 """Measure how well detector.detect() does on the labelled test sentences."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -206,9 +207,17 @@ def print_report(results):
 
 
 def main():
-    """Load the test data, evaluate the detector and print the report."""
-    sentences = load_sentences(DATA_PATH)
-    print_report(evaluate(sentences))
+    """Evaluate the detector on a data file and print the report."""
+    parser = argparse.ArgumentParser(description="Evaluate the DPDP Shield detector.")
+    parser.add_argument("path", nargs="?", default=DATA_PATH, help="JSON data file to evaluate")
+    path = parser.parse_args().path
+
+    sentences = load_sentences(path)
+    results = evaluate(sentences)
+    print(f"File: {Path(path).name}")
+    print(f"Sentences evaluated: {len(sentences)}")
+    print()
+    print_report(results)
 
 
 if __name__ == "__main__":
