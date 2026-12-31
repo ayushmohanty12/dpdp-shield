@@ -1,0 +1,265 @@
+[
+    {
+        "id": 1,
+        "text": "Hey Rahul, please call me on 9876543210 when you reach the station. I'll be waiting near platform 4.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Rahul"
+            },
+            {
+                "type": "PHONE",
+                "text": "9876543210"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "text": "Hi team, my registered email is neha.sharma@example.com. I haven't received the password reset link yet. Can someone check?",
+        "expected": [
+            {
+                "type": "EMAIL",
+                "text": "neha.sharma@example.com"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "text": "Bro, sent 2500 to arjun@okaxis yesterday, but he says payment not received. UPI transaction ID is 624819375102.",
+        "expected": [
+            {
+                "type": "UPI_ID",
+                "text": "arjun@okaxis"
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "text": "My name is Priya Nair and my PAN is ABCDE1234F. Please update the details in my account before Friday.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Priya Nair"
+            },
+            {
+                "type": "PAN",
+                "text": "ABCDE1234F"
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "text": "Hello, this is Vikram. My Aadhaar number is 482917365204. I need help correcting the address linked to my account.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Vikram"
+            },
+            {
+                "type": "AADHAAR",
+                "text": "482917365204"
+            }
+        ]
+    },
+    {
+        "id": 6,
+        "text": "Hi, I'm Sandeep Rao (PAN: ABCTY5678K, Aadhaar: 5678 1234 9012). You can reach me at sandeep.rao@example.com or 9123456780.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Sandeep Rao"
+            },
+            {
+                "type": "PAN",
+                "text": "ABCTY5678K"
+            },
+            {
+                "type": "AADHAAR",
+                "text": "5678 1234 9012"
+            },
+            {
+                "type": "EMAIL",
+                "text": "sandeep.rao@example.com"
+            },
+            {
+                "type": "PHONE",
+                "text": "9123456780"
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "text": "Yaar, order 9876543210 is still showing as processing. I placed it on 24/12/2026 and paid Rs. 1,499. Can you tell me what's happening?",
+        "expected": []
+    },
+    {
+        "id": 8,
+        "text": "Good morning, this is Meera from the accounts department. Kindly send the invoice to meera.k@example.com. Reference number INV-2026-45891.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Meera"
+            },
+            {
+                "type": "EMAIL",
+                "text": "meera.k@example.com"
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "text": "Hi, please call 9988776655. Also, my UPI ID is kavya@oksbi and the payment amount was 850. Thanks!",
+        "expected": [
+            {
+                "type": "PHONE",
+                "text": "9988776655"
+            },
+            {
+                "type": "UPI_ID",
+                "text": "kavya@oksbi"
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "text": "Customer name: Amit Verma. Contact: 8765432109. Email: amit.verma@example.com. PAN: AABPV1234L. Application no: 2026-001872.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Amit Verma"
+            },
+            {
+                "type": "PHONE",
+                "text": "8765432109"
+            },
+            {
+                "type": "EMAIL",
+                "text": "amit.verma@example.com"
+            },
+            {
+                "type": "PAN",
+                "text": "AABPV1234L"
+            }
+        ]
+    },
+    {
+        "id": 11,
+        "text": "Hello sir, I entered my PAN as ABCD12345F by mistake. Correct one should be ABCDE4321G. Please let me know if I can edit it online.",
+        "expected": [
+            {
+                "type": "PAN",
+                "text": "ABCD12345F"
+            },
+            {
+                "type": "PAN",
+                "text": "ABCDE4321G"
+            }
+        ]
+    },
+    {
+        "id": 12,
+        "text": "Arey, room no. 1205 mein milte hain. Booking ID 987612345678 hai and check-in date 05-01-2027. Don't forget the charger 😂",
+        "expected": []
+    },
+    {
+        "id": 13,
+        "text": "Hi, this is Ananya. My Aadhaar is 12345678901 (I think one digit got missed), and registered mobile number is 9090909090. Please verify my profile.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Ananya"
+            },
+            {
+                "type": "AADHAAR",
+                "text": "12345678901"
+            },
+            {
+                "type": "PHONE",
+                "text": "9090909090"
+            }
+        ]
+    },
+    {
+        "id": 14,
+        "text": "Dear support, I made a payment of Rs. 12,450 using rohit@okhdfcbank. The reference code is TXN202612319876. Please confirm whether it was successful.",
+        "expected": [
+            {
+                "type": "UPI_ID",
+                "text": "rohit@okhdfcbank"
+            }
+        ]
+    },
+    {
+        "id": 15,
+        "text": "Hey dude, can you share the notes from yesterday's meeting? I was stuck in traffic and missed the whole thing lol.",
+        "expected": []
+    },
+    {
+        "id": 16,
+        "text": "Please update the customer information: Name - Farhan Ali, Email - farhan.ali@example.com, Phone - 9812345678, PAN - FGTPA6789M. Old application reference: 458721.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Farhan Ali"
+            },
+            {
+                "type": "EMAIL",
+                "text": "farhan.ali@example.com"
+            },
+            {
+                "type": "PHONE",
+                "text": "9812345678"
+            },
+            {
+                "type": "PAN",
+                "text": "FGTPA6789M"
+            }
+        ]
+    },
+    {
+        "id": 17,
+        "text": "Hi, my mobile number is 98765 4321 and email is riya123@example.com. The OTP I received was 739201. Is the account activation complete now?",
+        "expected": [
+            {
+                "type": "PHONE",
+                "text": "98765 4321"
+            },
+            {
+                "type": "EMAIL",
+                "text": "riya123@example.com"
+            }
+        ]
+    },
+    {
+        "id": 18,
+        "text": "Payment of 5000 was made for invoice 2026/4589 on 31-12-2026. The confirmation code displayed was 482917365204, but the receipt hasn't arrived yet.",
+        "expected": []
+    },
+    {
+        "id": 19,
+        "text": "Hello, I am Karthik Menon. My PAN is XYZPM1234Q and Aadhaar number is 3456 7890 1234. Please contact me at 9001122334 regarding the loan application.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Karthik Menon"
+            },
+            {
+                "type": "PAN",
+                "text": "XYZPM1234Q"
+            },
+            {
+                "type": "AADHAAR",
+                "text": "3456 7890 1234"
+            },
+            {
+                "type": "PHONE",
+                "text": "9001122334"
+            }
+        ]
+    },
+    {
+        "id": 20,
+        "text": "Arre bhai, kal ka plan confirm hai na? Let's meet around 6:30 pm near the coffee shop. I'll bring the documents.",
+        "expected": []
+    }
+]
