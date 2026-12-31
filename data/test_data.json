@@ -1,0 +1,606 @@
+[
+    {
+        "id": 1,
+        "text": "Call me on 90000 12345.",
+        "expected": [
+            {
+                "type": "PHONE",
+                "text": "90000 12345"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "text": "Riya's mail is riya@example.com",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Riya"
+            },
+            {
+                "type": "EMAIL",
+                "text": "riya@example.com"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "text": "Order 9000012345 has shipped.",
+        "expected": []
+    },
+    {
+        "id": 4,
+        "text": "no.90000..12345 is my new number",
+        "expected": [
+            {
+                "type": "PHONE",
+                "text": "90000..12345"
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "text": "The meeting is at 4 pm in room 204.",
+        "expected": []
+    },
+    {
+        "id": 6,
+        "text": "Please call Arjun at 98765 43210.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Arjun"
+            },
+            {
+                "type": "PHONE",
+                "text": "98765 43210"
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "text": "Meera uses meera.s@example.com for work.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Meera"
+            },
+            {
+                "type": "EMAIL",
+                "text": "meera.s@example.com"
+            }
+        ]
+    },
+    {
+        "id": 8,
+        "text": "The payment ID is shopdesk@okaxis.",
+        "expected": [
+            {
+                "type": "UPI_ID",
+                "text": "shopdesk@okaxis"
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "text": "The PAN provided by Kabir is ABCPK1234D.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Kabir"
+            },
+            {
+                "type": "PAN",
+                "text": "ABCPK1234D"
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "text": "Aadhaar number on the form: 234567890124.",
+        "expected": [
+            {
+                "type": "AADHAAR",
+                "text": "234567890124"
+            }
+        ]
+    },
+    {
+        "id": 11,
+        "text": "Nisha can be reached at 91234 56789.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Nisha"
+            },
+            {
+                "type": "PHONE",
+                "text": "91234 56789"
+            }
+        ]
+    },
+    {
+        "id": 12,
+        "text": "Send the receipt to dev.rao@example.com.",
+        "expected": [
+            {
+                "type": "EMAIL",
+                "text": "dev.rao@example.com"
+            }
+        ]
+    },
+    {
+        "id": 13,
+        "text": "Transfer the amount to arun@okhdfcbank.",
+        "expected": [
+            {
+                "type": "UPI_ID",
+                "text": "arun@okhdfcbank"
+            }
+        ]
+    },
+    {
+        "id": 14,
+        "text": "Tara submitted PAN BCFPT6789K yesterday.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Tara"
+            },
+            {
+                "type": "PAN",
+                "text": "BCFPT6789K"
+            }
+        ]
+    },
+    {
+        "id": 15,
+        "text": "The Aadhaar entry is 345678901234.",
+        "expected": [
+            {
+                "type": "AADHAAR",
+                "text": "345678901234"
+            }
+        ]
+    },
+    {
+        "id": 16,
+        "text": "Contact: +91 90000 11111; ask Ishan.",
+        "expected": [
+            {
+                "type": "PHONE",
+                "text": "+91 90000 11111"
+            },
+            {
+                "type": "PERSON",
+                "text": "Ishan"
+            }
+        ]
+    },
+    {
+        "id": 17,
+        "text": "Email: KAVYA_2@example.com.",
+        "expected": [
+            {
+                "type": "EMAIL",
+                "text": "KAVYA_2@example.com"
+            }
+        ]
+    },
+    {
+        "id": 18,
+        "text": "pan written in lowercase: abcpk1234d",
+        "expected": [
+            {
+                "type": "PAN",
+                "text": "abcpk1234d"
+            }
+        ]
+    },
+    {
+        "id": 19,
+        "text": "UPI handle is neel-7@okicici.",
+        "expected": [
+            {
+                "type": "UPI_ID",
+                "text": "neel-7@okicici"
+            }
+        ]
+    },
+    {
+        "id": 20,
+        "text": "Aadhaar written with spaces: 4567 8901 2345.",
+        "expected": [
+            {
+                "type": "AADHAAR",
+                "text": "4567 8901 2345"
+            }
+        ]
+    },
+    {
+        "id": 21,
+        "text": "Call +919000022222 when you arrive.",
+        "expected": [
+            {
+                "type": "PHONE",
+                "text": "+919000022222"
+            }
+        ]
+    },
+    {
+        "id": 22,
+        "text": "The contact number is 9000-111-222.",
+        "expected": [
+            {
+                "type": "PHONE",
+                "text": "9000-111-222"
+            }
+        ]
+    },
+    {
+        "id": 23,
+        "text": "Use this email: nora.o'neil@example.com",
+        "expected": [
+            {
+                "type": "EMAIL",
+                "text": "nora.o'neil@example.com"
+            }
+        ]
+    },
+    {
+        "id": 24,
+        "text": "PAN: abcfp4321q belongs to the sample record.",
+        "expected": [
+            {
+                "type": "PAN",
+                "text": "abcfp4321q"
+            }
+        ]
+    },
+    {
+        "id": 25,
+        "text": "UPI ID: test.user_4@oksbi",
+        "expected": [
+            {
+                "type": "UPI_ID",
+                "text": "test.user_4@oksbi"
+            }
+        ]
+    },
+    {
+        "id": 26,
+        "text": "Aadhaar reference 5678-9012-3456 is on file.",
+        "expected": [
+            {
+                "type": "AADHAAR",
+                "text": "5678-9012-3456"
+            }
+        ]
+    },
+    {
+        "id": 27,
+        "text": "Ravi's number is 080 90000 33333.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Ravi"
+            },
+            {
+                "type": "PHONE",
+                "text": "080 90000 33333"
+            }
+        ]
+    },
+    {
+        "id": 28,
+        "text": "Tracking code 9876543210 belongs to parcel A.",
+        "expected": []
+    },
+    {
+        "id": 29,
+        "text": "Invoice total is Rs 9000012345.",
+        "expected": []
+    },
+    {
+        "id": 30,
+        "text": "Our social handle is @riya_works, not an email address.",
+        "expected": []
+    },
+    {
+        "id": 31,
+        "text": "The booking reference is ABCPK1234D, generated by the system.",
+        "expected": []
+    },
+    {
+        "id": 32,
+        "text": "Transaction reference 234567890124 is not an identity number.",
+        "expected": []
+    },
+    {
+        "id": 33,
+        "text": "The demo username is arun@website and is not a payment handle.",
+        "expected": []
+    },
+    {
+        "id": 34,
+        "text": "The room extension is 90000 12345, not a mobile contact.",
+        "expected": []
+    },
+    {
+        "id": 35,
+        "text": "Product code 4567-8901-2345 identifies a device batch.",
+        "expected": []
+    },
+    {
+        "id": 36,
+        "text": "The fictional character is named Riya Sharma in this story.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Riya Sharma"
+            }
+        ]
+    },
+    {
+        "id": 37,
+        "text": "The amount 98765.43 was approved yesterday.",
+        "expected": []
+    },
+    {
+        "id": 38,
+        "text": "Use hashtag #Kabir2026 for the campaign.",
+        "expected": []
+    },
+    {
+        "id": 39,
+        "text": "The server label is ABCDE1234F, not a PAN record.",
+        "expected": []
+    },
+    {
+        "id": 40,
+        "text": "A sample URL is https://example.com/users/9000012345.",
+        "expected": []
+    },
+    {
+        "id": 41,
+        "text": "The username shown is meera@example, without a domain suffix.",
+        "expected": []
+    },
+    {
+        "id": 42,
+        "text": "Ticket number 9123456789 is printed on the pass.",
+        "expected": []
+    },
+    {
+        "id": 43,
+        "text": "Aarav's contact is 90000 22222 and his email is aarav@example.com.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Aarav"
+            },
+            {
+                "type": "PHONE",
+                "text": "90000 22222"
+            },
+            {
+                "type": "EMAIL",
+                "text": "aarav@example.com"
+            }
+        ]
+    },
+    {
+        "id": 44,
+        "text": "Mira submitted PAN AABCM1234C and UPI mira@okaxis.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Mira"
+            },
+            {
+                "type": "PAN",
+                "text": "AABCM1234C"
+            },
+            {
+                "type": "UPI_ID",
+                "text": "mira@okaxis"
+            }
+        ]
+    },
+    {
+        "id": 45,
+        "text": "Please contact Dev at +91 90000 33333 or dev@example.com.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Dev"
+            },
+            {
+                "type": "PHONE",
+                "text": "+91 90000 33333"
+            },
+            {
+                "type": "EMAIL",
+                "text": "dev@example.com"
+            }
+        ]
+    },
+    {
+        "id": 46,
+        "text": "The form for Sana lists Aadhaar 678901234567 and UPI sana@oksbi.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Sana"
+            },
+            {
+                "type": "AADHAAR",
+                "text": "678901234567"
+            },
+            {
+                "type": "UPI_ID",
+                "text": "sana@oksbi"
+            }
+        ]
+    },
+    {
+        "id": 47,
+        "text": "Ira's PAN is ABCPI4567L; call 90000 44444 if needed.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Ira"
+            },
+            {
+                "type": "PAN",
+                "text": "ABCPI4567L"
+            },
+            {
+                "type": "PHONE",
+                "text": "90000 44444"
+            }
+        ]
+    },
+    {
+        "id": 48,
+        "text": "Email Kabir at kabir@example.com and use payment ID kabir@okhdfcbank.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Kabir"
+            },
+            {
+                "type": "EMAIL",
+                "text": "kabir@example.com"
+            },
+            {
+                "type": "UPI_ID",
+                "text": "kabir@okhdfcbank"
+            }
+        ]
+    },
+    {
+        "id": 49,
+        "text": "Nina gave number 90000 55555, PAN AABPN1234D and Aadhaar 789012345678.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Nina"
+            },
+            {
+                "type": "PHONE",
+                "text": "90000 55555"
+            },
+            {
+                "type": "PAN",
+                "text": "AABPN1234D"
+            },
+            {
+                "type": "AADHAAR",
+                "text": "789012345678"
+            }
+        ]
+    },
+    {
+        "id": 50,
+        "text": "For Omar, send the receipt to omar@example.com and transfer to omar@okicici.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Omar"
+            },
+            {
+                "type": "EMAIL",
+                "text": "omar@example.com"
+            },
+            {
+                "type": "UPI_ID",
+                "text": "omar@okicici"
+            }
+        ]
+    },
+    {
+        "id": 51,
+        "text": "Leela can be reached at 90000 66666; her PAN is AABPL1234E and email leela@example.com.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Leela"
+            },
+            {
+                "type": "PHONE",
+                "text": "90000 66666"
+            },
+            {
+                "type": "PAN",
+                "text": "AABPL1234E"
+            },
+            {
+                "type": "EMAIL",
+                "text": "leela@example.com"
+            }
+        ]
+    },
+    {
+        "id": 52,
+        "text": "Rohan's record has Aadhaar 890123456789, phone 90000 77777 and UPI rohan@oksbi.",
+        "expected": [
+            {
+                "type": "PERSON",
+                "text": "Rohan"
+            },
+            {
+                "type": "AADHAAR",
+                "text": "890123456789"
+            },
+            {
+                "type": "PHONE",
+                "text": "90000 77777"
+            },
+            {
+                "type": "UPI_ID",
+                "text": "rohan@oksbi"
+            }
+        ]
+    },
+    {
+        "id": 53,
+        "text": "The lecture starts at 9:30 in room 204.",
+        "expected": []
+    },
+    {
+        "id": 54,
+        "text": "There are 24 students in the group and 3 projects due.",
+        "expected": []
+    },
+    {
+        "id": 55,
+        "text": "The bus route is 500D and the fare is 35 rupees.",
+        "expected": []
+    },
+    {
+        "id": 56,
+        "text": "The package weighs 2.5 kilograms and is 30 centimetres wide.",
+        "expected": []
+    },
+    {
+        "id": 57,
+        "text": "The match ended 2-1 after 90 minutes.",
+        "expected": []
+    },
+    {
+        "id": 58,
+        "text": "The library closes at 18:00 on weekdays.",
+        "expected": []
+    },
+    {
+        "id": 59,
+        "text": "The classroom has 40 desks and 2 whiteboards.",
+        "expected": []
+    },
+    {
+        "id": 60,
+        "text": "The weather report predicts 28 degrees tomorrow.",
+        "expected": []
+    }
+]
