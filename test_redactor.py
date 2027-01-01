@@ -3,7 +3,7 @@
 import pytest
 
 from detector import detect
-from redactor import mask, redact
+from redactor import mask, mask_name, redact
 
 
 # ---------- One finding ----------
@@ -83,3 +83,33 @@ def test_hindi_text_around_a_finding_is_unchanged():
     findings = detect(text)
     assert redact(text, findings) == "नमस्ते [PHONE] जी"
     assert mask(text, findings) == "नमस्ते ********10 जी"
+
+
+# ---------- Names (hand-written findings, so spaCy is not needed) ----------
+
+@pytest.mark.parametrize("name, expected", [
+    ("Priya Nair", "P**** N***"),
+    ("A. K. Sharma", "A. K. S*****"),
+    ("Anne-Marie", "A***-M****"),
+    ("O'Brien", "O'B****"),
+    ("प्रिया", "प*****"),  # 3 letters and 3 combining marks
+])
+def test_mask_name(name, expected):
+    assert mask_name(name) == expected
+
+
+def test_name_inside_a_sentence():
+    text = "Please ask Priya Nair to call."
+    findings = [{"type": "PERSON", "text": "Priya Nair", "start": 11, "end": 21}]
+    assert redact(text, findings) == "Please ask [PERSON] to call."
+    assert mask(text, findings) == "Please ask P**** N*** to call."
+
+
+def test_name_beside_a_phone_number():
+    text = "Priya Nair 9000012345"
+    findings = [
+        {"type": "PERSON", "text": "Priya Nair", "start": 0, "end": 10},
+        {"type": "PHONE", "text": "9000012345", "start": 11, "end": 21},
+    ]
+    assert redact(text, findings) == "[PERSON] [PHONE]"
+    assert mask(text, findings) == "P**** N*** ********45"

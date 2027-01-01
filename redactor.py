@@ -1,5 +1,7 @@
 """Hide personal data in text, using the findings from detector.detect()."""
 
+import unicodedata
+
 from detector import get_start
 
 # How many letters or digits stay visible at the end of each type
@@ -29,11 +31,33 @@ def mask(text, findings):
 def mask_finding(finding):
     """Return the masked version of one finding, using the rule for its type."""
     found_text = finding["text"]
+    if finding["type"] == "PERSON":
+        return mask_name(found_text)
     if finding["type"] in ("EMAIL", "UPI_ID"):
         # Use the last @, so nothing before it is shown except the first character
         at_position = found_text.rfind("@")
         return found_text[0] + "***" + found_text[at_position:]
     return hide_all_but_last(found_text, VISIBLE_AT_END[finding["type"]])
+
+
+def mask_name(name):
+    """Keep the first character of each name part and replace the rest with *.
+
+    Spaces and punctuation are kept, and a new name part starts after them.
+    """
+    result = ""
+    at_part_start = True
+    for character in name:
+        category = unicodedata.category(character)
+        if character.isspace() or category.startswith("P"):  # P: punctuation
+            result = result + character
+            at_part_start = True
+        elif at_part_start and not category.startswith("M"):  # M: combining mark
+            result = result + character
+            at_part_start = False
+        else:
+            result = result + "*"
+    return result
 
 
 def hide_all_but_last(text, keep):
