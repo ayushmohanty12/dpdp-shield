@@ -176,7 +176,8 @@ def choose_aadhaar_or_phone(findings):
 def merge_overlaps(text, findings):
     """Join overlapping findings into one that covers them all.
 
-    The longest finding gives the type.
+    The longest finding that is not a PERSON gives the type. PERSON is used
+    only when the group has nothing else.
     """
     # Put findings that overlap into the same group
     groups = []
@@ -192,7 +193,8 @@ def merge_overlaps(text, findings):
     # Turn each group into one finding, stretched to cover the whole group
     merged = []
     for group in groups:
-        longest = max(group, key=get_length).copy()
+        others = [finding for finding in group if finding["type"] != "PERSON"]
+        longest = max(others or group, key=get_length).copy()
         longest["start"] = min(finding["start"] for finding in group)
         longest["end"] = max(finding["end"] for finding in group)
         longest["text"] = text[longest["start"]:longest["end"]]
