@@ -1,6 +1,8 @@
 """Tests for evaluate.py. All answers were worked out by hand, using made-up data."""
 
 import json
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -216,3 +218,83 @@ def test_main_uses_the_file_given_as_an_argument(monkeypatch, capsys, tmp_path):
     # 1 TP, 1 FP, 0 FN: precision = 1 / 2, recall = 1 / 1, F1 = 2 / 3
     overall = [line.split() for line in lines if line.startswith("OVERALL")]
     assert overall == [["OVERALL", "1", "1", "0", "0.50", "1.00", "0.67"]]
+
+
+# ---------- Names (a fake ner module is used, so spaCy is not needed) ----------
+
+NAME_SENTENCES = [
+    {
+        "id": 1,
+        "text": "Riya called 9000012345",
+        "expected": [
+            {"type": "PERSON", "text": "Riya"},
+            {"type": "PHONE", "text": "9000012345"},
+        ],
+    },
+    {
+        "id": 2,
+        "text": "Ask Arjun Rao",
+        "expected": [{"type": "PERSON", "text": "Arjun Rao"}],
+    },
+]
+
+# What the fake detector finds in each sentence. In the second one, the end is wrong.
+FAKE_FINDINGS = {
+    "Riya called 9000012345": [
+        {"type": "PERSON", "text": "Riya", "start": 0, "end": 4},
+        {"type": "PHONE", "text": "9000012345", "start": 12, "end": 22},
+    ],
+    "Ask Arjun Rao": [{"type": "PERSON", "text": "Arjun", "start": 4, "end": 9}],
+}
+
+
+@pytest.fixture
+def fake_ner(monkeypatch):
+    """Replace ner.py with a fake module that returns the findings above."""
+    fake_module = SimpleNamespace(detect_with_names=FAKE_FINDINGS.get)
+    monkeypatch.setitem(sys.modules, "ner", fake_module)
+
+
+def test_locate_expected_includes_person_when_asked():
+    assert locate_expected(NAME_SENTENCES[0], include_names=True) == [
+        {"type": "PERSON", "text": "Riya", "start": 0, "end": 4},
+        {"type": "PHONE", "text": "9000012345", "start": 12, "end": 22},
+    ]
+
+
+def test_evaluate_with_names(fake_ner):
+    results = evaluate(NAME_SENTENCES, use_names=True)
+    assert results["counts"]["PERSON"] == {"tp": 1, "fp": 1, "fn": 1}
+    assert results["counts"]["PHONE"] == {"tp": 1, "fp": 0, "fn": 0}
+    assert results["confusion"] == {("PERSON", "PERSON"): 2, ("PHONE", "PHONE"): 1}
+    assert results["coverage"] == {"full": 2, "partial": 1, "none": 0}
+    assert results["mistakes"] == [
+        (2, "FP", "PERSON", "Arjun"),
+        (2, "FN", "PERSON", "Arjun Rao"),
+    ]
+
+
+def test_main_with_names_prints_both_totals(fake_ner, monkeypatch, capsys, tmp_path):
+    path = tmp_path / "names.json"
+    path.write_text(json.dumps(NAME_SENTENCES), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["evaluate.py", str(path), "--names"])
+    main()
+    scores_part = capsys.readouterr().out.split("CONFUSION TABLE")[0]
+    scores = [" ".join(line.split()) for line in scores_part.splitlines()]
+    assert "PERSON 1 1 1 0.50 0.50 0.50" in scores
+    assert "RULE TYPES 1 0 0 1.00 1.00 1.00" in scores  # only the phone
+    assert "ALL TYPES 2 1 1 0.67 0.67 0.67" in scores   # 2 / 3, 2 / 3 and 4 / 6
+    assert not any(line.startswith("OVERALL") for line in scores)
+
+
+def test_main_without_names_does_not_import_ner(monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "ner", None)  # makes "import ner" fail
+    monkeypatch.setattr("sys.argv", ["evaluate.py"])
+    main()
+    printed = capsys.readouterr().out
+    assert "OVERALL" in printed
+    assert "PERSON" not in printed
+
+    monkeypatch.setattr("sys.argv", ["evaluate.py", "--names"])
+    with pytest.raises(ImportError):
+        main()

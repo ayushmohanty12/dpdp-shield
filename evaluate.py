@@ -1,4 +1,4 @@
-"""Measure how well detector.detect() does on the labelled test sentences."""
+"""Measure how well the detector does on the labelled test sentences."""
 
 import argparse
 import json
@@ -17,12 +17,15 @@ def load_sentences(path):
         return json.load(file)
 
 
-def locate_expected(sentence):
-    """Return the expected items with their start and end. PERSON is skipped."""
+def locate_expected(sentence, include_names=False):
+    """Return the expected items with their start and end.
+
+    PERSON is skipped unless include_names is True.
+    """
     items = []
     search_from = {}  # for each value: where to start looking for its next occurrence
     for label in sentence["expected"]:
-        if label["type"] == "PERSON":
+        if label["type"] == "PERSON" and not include_names:
             continue
         value = label["text"]
         start = sentence["text"].find(value, search_from.get(value, 0))
@@ -121,18 +124,28 @@ def get_coverage(item, findings):
     return "partial"
 
 
-def evaluate(sentences):
-    """Run detect() on every sentence and return all the results."""
+def evaluate(sentences, use_names=False):
+    """Run the detector on every sentence and return all the results.
+
+    With use_names, names are detected and scored too.
+    """
+    types = TYPES
+    find = detect
+    if use_names:
+        from ner import detect_with_names  # imported here so spaCy loads only when needed
+        types = TYPES + ["PERSON"]
+        find = detect_with_names
+
     counts = {}
-    for type_name in TYPES:
+    for type_name in types:
         counts[type_name] = {"tp": 0, "fp": 0, "fn": 0}
     confusion = {}
     coverage = {"full": 0, "partial": 0, "none": 0}
     mistakes = []
 
     for sentence in sentences:
-        expected = locate_expected(sentence)
-        findings = detect(sentence["text"])
+        expected = locate_expected(sentence, include_names=use_names)
+        findings = find(sentence["text"])
         true_positives, false_positives, false_negatives = match_findings(expected, findings)
 
         for finding in true_positives:
@@ -165,26 +178,35 @@ def print_score_row(name, tp, fp, fn):
     )
 
 
+def print_total_row(name, counts, types):
+    """Add up the counts of the given types and print one line of scores."""
+    tp = sum(counts[type_name]["tp"] for type_name in types)
+    fp = sum(counts[type_name]["fp"] for type_name in types)
+    fn = sum(counts[type_name]["fn"] for type_name in types)
+    print_score_row(name, tp, fp, fn)
+
+
 def print_report(results):
     """Print the scores, confusion table, uncovered counts and mistakes."""
+    counts = results["counts"]
+    types = list(counts)  # the types that were scored
+
     print("SCORES")
     print(f"{'Type':<10}{'TP':>5}{'FP':>5}{'FN':>5}{'Precision':>11}{'Recall':>8}{'F1':>6}")
-    total_tp = 0
-    total_fp = 0
-    total_fn = 0
-    for type_name in TYPES:
-        count = results["counts"][type_name]
+    for type_name in types:
+        count = counts[type_name]
         print_score_row(type_name, count["tp"], count["fp"], count["fn"])
-        total_tp += count["tp"]
-        total_fp += count["fp"]
-        total_fn += count["fn"]
-    print_score_row("OVERALL", total_tp, total_fp, total_fn)
+    if "PERSON" in types:
+        print_total_row("RULE TYPES", counts, TYPES)
+        print_total_row("ALL TYPES", counts, types)
+    else:
+        print_total_row("OVERALL", counts, types)
 
     print()
     print("CONFUSION TABLE (rows: expected, columns: detected, any overlap counts)")
-    columns = TYPES + ["MISSED"]
+    columns = types + ["MISSED"]
     print(f"{'':<12}" + "".join(f"{column:>9}" for column in columns))
-    for row in TYPES + ["FALSE ALARM"]:
+    for row in types + ["FALSE ALARM"]:
         cells = ""
         for column in columns:
             if row == "FALSE ALARM" and column == "MISSED":
@@ -210,10 +232,12 @@ def main():
     """Evaluate the detector on a data file and print the report."""
     parser = argparse.ArgumentParser(description="Evaluate the DPDP Shield detector.")
     parser.add_argument("path", nargs="?", default=DATA_PATH, help="JSON data file to evaluate")
-    path = parser.parse_args().path
+    parser.add_argument("--names", action="store_true", help="also detect and score names")
+    options = parser.parse_args()
+    path = options.path
 
     sentences = load_sentences(path)
-    results = evaluate(sentences)
+    results = evaluate(sentences, use_names=options.names)
     print(f"File: {Path(path).name}")
     print(f"Sentences evaluated: {len(sentences)}")
     print()
