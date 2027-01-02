@@ -20,6 +20,8 @@ st.warning(
 with st.form("scan_form"):
     text = st.text_area("Text to scan", max_chars=MAX_CHARACTERS, height=200)
     choice = st.radio("How to hide the data", ["Mask", "Redact"], horizontal=True)
+    find_names = st.checkbox("Detect names (experimental, less reliable)")
+    st.caption("The model missed about half the names in our small tests.")
     scan_clicked = st.form_submit_button("Scan")
 
 # ---------- Results ----------
@@ -28,7 +30,12 @@ if scan_clicked:
     if text.strip() == "":
         st.warning("Please enter some text to scan.")
     else:
-        findings = detect(text)
+        if find_names:
+            # Imported here so spaCy is loaded only when names are wanted
+            from ner import detect_with_names
+            findings = detect_with_names(text)
+        else:
+            findings = detect(text)
 
         if not findings:
             st.info(
