@@ -7,7 +7,11 @@ To reproduce the numbers:
 ```text
 python evaluate.py
 python evaluate.py data/independent_test_data.json
+python evaluate.py --names
+python evaluate.py data/independent_test_data.json --names
 ```
+
+The first two commands use only the pattern rules. With `--names`, a spaCy model also looks for people's names.
 
 ## Results
 
@@ -18,7 +22,13 @@ python evaluate.py data/independent_test_data.json
 - **Recall:** the share of expected items that were found.
 - **F1:** one score that balances precision and recall.
 
-### Development set: `test_data.json` (60 sentences)
+**Worked example:** AADHAAR in the independent set has 3 TP, 4 FP and 1 FN.
+
+- Precision = 3 / (3 + 4) = 0.43
+- Recall = 3 / (3 + 1) = 0.75
+- F1 = (2 × 3) / (2 × 3 + 4 + 1) = 0.55
+
+### Development set, rules only: `test_data.json` (60 sentences)
 
 | Type | TP | FP | FN | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
@@ -31,7 +41,7 @@ python evaluate.py data/independent_test_data.json
 
 Expected items left uncovered: 1 fully, 1 partly.
 
-### Independent set: `independent_test_data.json` (20 sentences)
+### Independent set, rules only: `independent_test_data.json` (20 sentences)
 
 | Type | TP | FP | FN | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
@@ -43,6 +53,27 @@ Expected items left uncovered: 1 fully, 1 partly.
 | **Overall** | **23** | **5** | **5** | **0.82** | **0.82** | **0.82** |
 
 Expected items left uncovered: 5 fully, 0 partly.
+
+### Results with names (`--names`)
+
+Here the detector also looks for names, and PERSON labels are scored.
+
+| Set | Row | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|
+| Development | PERSON | 9 | 2 | 10 | 0.82 | 0.47 | 0.60 |
+| Development | RULE TYPES | 45 | 13 | 3 | 0.78 | 0.94 | 0.85 |
+| Development | ALL TYPES | 54 | 15 | 13 | 0.78 | 0.81 | 0.79 |
+| Independent | PERSON | 5 | 5 | 4 | 0.50 | 0.56 | 0.53 |
+| Independent | RULE TYPES | 23 | 5 | 5 | 0.82 | 0.82 | 0.82 |
+| Independent | ALL TYPES | 28 | 10 | 9 | 0.74 | 0.76 | 0.75 |
+
+- **RULE TYPES** is the total for PHONE, EMAIL, PAN, AADHAAR and UPI_ID in the same run. It can differ from the rules-only result, because a name can overlap another finding.
+- **ALL TYPES** is RULE TYPES plus PERSON.
+
+Expected items left uncovered, including names:
+
+- Development set: 10 fully, 1 partly.
+- Independent set: 8 fully, 0 partly.
 
 ## How the datasets were made
 
@@ -57,7 +88,7 @@ The same text can therefore have different labels. `ABCDE1234F` is an expected P
 
 A match needs the exact type, start and end.
 
-## Main mistake patterns
+## Main mistake patterns, rules only
 
 **Right shape, wrong meaning.** Most false positives are text that looks like personal data but means something else, such as order, tracking and reference numbers.
 
@@ -86,9 +117,27 @@ Two of these are described as mistakes by the writer: `ABCD12345F` was entered w
 
 **No mixed-up types.** In both sets, no expected item was detected as a different type.
 
+## Name mistakes, with `--names`
+
+| Set | Names not matched exactly (sentence) | Wrongly found as names (sentence) |
+|---|---|---|
+| Development | Arjun (6), Kabir (9, 48), Nisha (11), Tara (14), Aarav (43), Mira (44), Ira (47), Nina (49), Rohan (52) | `ABCDE1234F` (39), `Email Kabir` (48) |
+| Independent | Rahul (1), Vikram (5), Amit Verma (10), Ananya (13) | `Aadhaar` (5), `ABCD12345F` (11), `Arey` (12), `Email` (16), `kal ka` (20) |
+
+**Missed names.** Nine names in the development set and four in the independent set were not found at all.
+
+**Partly wrong name.** In sentence 48 of the development set, `Email Kabir` was found where `Kabir` was expected. This counts as one false positive and one false negative.
+
+**Effect on an Aadhaar number.** In sentence 46 of the development set, a name finding overlapped the Aadhaar number. The two were joined into one AADHAAR finding, `Aadhaar 678901234567`. The number is still covered, but it no longer matches exactly. This is why RULE TYPES has 45 true positives, compared with 46 for rules only.
+
+**One mixed-up type.** In sentence 11 of the independent set, the expected PAN `ABCD12345F` was detected as PERSON.
+
 ## Limitations
 
 - Both sets are small and synthetic. In the independent set, some types have only a few examples, so one mistake changes a score a lot.
 - These scores do not show real-world accuracy.
-- PERSON labels are in the data but are not scored yet.
+- Names come from `en_core_web_sm` 3.8.0, a small, general-purpose English spaCy model. It is used as it is, and was not trained or adjusted for this project.
+- The model makes predictions, so it can miss names or label other words as names. A different version may give different results.
+- There are only 19 name labels in the development set and 9 in the independent set.
+- The tool should not be relied on to hide names.
 - The phone label in sentence 27 of the development set is ambiguous: it is unclear whether `080` belongs to the number.
